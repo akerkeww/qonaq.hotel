@@ -181,6 +181,20 @@ def list_bookings(guest_email: Optional[str] = None, room_id: Optional[int] = No
     return db.scalars(stmt).all()
 
 
+@app.get("/api/bookings/busy-rooms", response_model=list[int])
+def busy_rooms(check_in: date, check_out: date, db: Session = Depends(get_db)):
+    """ID номеров, занятых на период [check_in, check_out) — для exclude_room_ids в hotel-service."""
+    if check_out <= check_in:
+        raise HTTPException(422, "check_out must be later than check_in")
+    return list(db.scalars(
+        select(Booking.room_id).where(
+            Booking.status == "confirmed",
+            Booking.check_in < check_out,
+            Booking.check_out > check_in,
+        ).distinct().order_by(Booking.room_id)
+    ))
+
+
 @app.get("/api/bookings/{booking_id}", response_model=BookingOut)
 def get_booking(booking_id: int, db: Session = Depends(get_db)):
     booking = db.get(Booking, booking_id)

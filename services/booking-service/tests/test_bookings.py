@@ -51,3 +51,24 @@ def test_validation_errors():
         assert client.post("/api/bookings", json=bad_mail).status_code == 422
         assert client.post("/api/bookings", json={**PAYLOAD, "room_id": 404}).status_code == 404
         assert client.get("/api/bookings/99999").status_code == 404
+
+
+def test_busy_rooms_for_period():
+    with TestClient(app) as client:
+        data = {**PAYLOAD, "room_id": 7, "check_in": "2028-05-10", "check_out": "2028-05-13"}
+        bid = client.post("/api/bookings", json=data).json()["id"]
+        busy = client.get("/api/bookings/busy-rooms",
+                          params={"check_in": "2028-05-12", "check_out": "2028-05-14"}).json()
+        assert 7 in busy
+        # день выезда свободен для нового заезда
+        free = client.get("/api/bookings/busy-rooms",
+                          params={"check_in": "2028-05-13", "check_out": "2028-05-14"}).json()
+        assert 7 not in free
+        # отменённая бронь не блокирует номер
+        client.post(f"/api/bookings/{bid}/cancel")
+        again = client.get("/api/bookings/busy-rooms",
+                           params={"check_in": "2028-05-12", "check_out": "2028-05-14"}).json()
+        assert 7 not in again
+        bad = client.get("/api/bookings/busy-rooms",
+                         params={"check_in": "2028-05-14", "check_out": "2028-05-12"})
+        assert bad.status_code == 422
