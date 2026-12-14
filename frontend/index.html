@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qonaq — бронирование отелей по Казахстану</title>
+  <meta name="description" content="Qonaq: отели, лоджи и юрты по всему Казахстану. Честные цены, отзывы на русском, английском и казахском.">
+  <meta name="theme-color" content="#12302C">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/fonts/manrope-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/fonts/literata-cyrillic-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/fonts/fonts.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <a class="skip" href="#view">Перейти к содержимому</a>
+  <header class="topbar">
+    <div class="wrap topbar-in">
+      <a class="brand" id="brand" href="#/" aria-label="Qonaq"></a>
+      <nav id="nav" class="nav"></nav>
+    </div>
+  </header>
+
+  <main id="view" tabindex="-1"></main>
+
+  <footer class="footer">
+    <div class="wrap footer-in">
+      <p><b>Qonaq</b> · <span id="footer-text"></span></p>
+      <p><a id="api-link" href="/api/hotels/docs"></a></p>
+    </div>
+  </footer>
+
+  <dialog id="dlg" class="dlg"></dialog>
+  <div id="toasts" class="toasts" aria-live="polite"></div>
+  <noscript><p class="wrap page-top">Для работы сайта нужен JavaScript.</p></noscript>
+  <script type="module" src="/js/app.js"></script>
+</body>
+</html>
