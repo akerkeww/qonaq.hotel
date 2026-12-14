@@ -26,6 +26,17 @@ jobs:
         working-directory: services/${{ matrix.service }}
         run: pytest -q
 
+  frontend-check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - name: JS syntax check
+        run: for f in frontend/js/*.js; do node --check "$f"; done
+      - name: Translations complete (ru / en / kk) and used keys exist
+        run: node frontend/tests/check-i18n.mjs
+
   terraform-check:
     runs-on: ubuntu-latest
     steps:
@@ -42,7 +53,7 @@ jobs:
 
   # ---------- Стадия 2: Build & Push ----------
   build-push:
-    needs: [test-lint, terraform-check]
+    needs: [test-lint, frontend-check, terraform-check]
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     steps:
@@ -55,6 +66,8 @@ jobs:
             docker build -t cr.yandex/$REGISTRY_ID/$s:${GITHUB_SHA::8} services/$s
             docker push cr.yandex/$REGISTRY_ID/$s:${GITHUB_SHA::8}
           done
+          docker build -t cr.yandex/$REGISTRY_ID/frontend:${GITHUB_SHA::8} frontend
+          docker push cr.yandex/$REGISTRY_ID/frontend:${GITHUB_SHA::8}
 
   # ---------- Стадия 3: Deploy (Rolling Update) ----------
   deploy:
@@ -83,7 +96,8 @@ jobs:
           for s in $SERVICES; do
             ./kustomize edit set image cr.yandex/REGISTRY_ID/$s=cr.yandex/$REGISTRY_ID/$s:${GITHUB_SHA::8}
           done
+          ./kustomize edit set image cr.yandex/REGISTRY_ID/frontend=cr.yandex/$REGISTRY_ID/frontend:${GITHUB_SHA::8}
           kubectl apply -k .
       - name: Wait for rollout
         run: |
-          for s in $SERVICES; do kubectl -n hotel-booking rollout status deployment/$s --timeout=180s; done
+          for s in $SERVICES frontend; do kubectl -n hotel-booking rollout status deployment/$s --timeout=180s; done

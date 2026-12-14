@@ -11,7 +11,7 @@ TMP="$(mktemp -d)"; cp -r "$ROOT/k8s/." "$TMP/"
 sed -i "s|REPLACE_WITH_DB_FQDN|$(terraform -chdir="$TF" output -raw db_host)|; \
         s|REPLACE_WITH_RAW_BUCKET|$(terraform -chdir="$TF" output -raw raw_bucket)|; \
         s|REPLACE_WITH_PROCESSED_BUCKET|$(terraform -chdir="$TF" output -raw processed_bucket)|" "$TMP/configmap.yaml"
-(cd "$TMP" && for s in hotel-service booking-service review-service; do
+(cd "$TMP" && for s in hotel-service booking-service review-service frontend; do
   kustomize edit set image "cr.yandex/REGISTRY_ID/$s=cr.yandex/$REGISTRY_ID/$s:$TAG"
 done)
 kubectl apply -k "$TMP"
@@ -24,6 +24,6 @@ export CERT_ID="$(terraform -chdir="$TF" output -raw certificate_id)"
 export DOMAIN="${DOMAIN:?export DOMAIN=your.domain}"
 envsubst < "$ROOT/k8s/ingress/ingress.tpl.yaml" | kubectl apply -f -
 
-for s in hotel-service booking-service review-service; do
+for s in hotel-service booking-service review-service frontend; do
   kubectl -n hotel-booking rollout status "deployment/$s" --timeout=180s
 done

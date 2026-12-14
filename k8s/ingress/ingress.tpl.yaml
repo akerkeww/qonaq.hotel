@@ -23,4 +23,4 @@ spec:
           - {path: /api/stress,   pathType: Prefix, backend: {service: {name: hotel-service,   port: {number: 80}}}}
           - {path: /api/bookings, pathType: Prefix, backend: {service: {name: booking-service, port: {number: 80}}}}
           - {path: /api/reviews,  pathType: Prefix, backend: {service: {name: review-service,  port: {number: 80}}}}
-          - {path: /,             pathType: Prefix, backend: {service: {name: hotel-service,   port: {number: 80}}}}
+          - {path: /,             pathType: Prefix, backend: {service: {name: frontend,        port: {number: 80}}}}   # сайт

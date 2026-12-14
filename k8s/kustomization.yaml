@@ -7,8 +7,10 @@ resources:
   - hotel-service.yaml
   - booking-service.yaml
   - review-service.yaml
+  - frontend.yaml
 # CI подменяет теги: kustomize edit set image ...:<commit sha>
 images:
   - name: cr.yandex/REGISTRY_ID/hotel-service
   - name: cr.yandex/REGISTRY_ID/booking-service
   - name: cr.yandex/REGISTRY_ID/review-service
+  - name: cr.yandex/REGISTRY_ID/frontend
