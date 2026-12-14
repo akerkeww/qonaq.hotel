@@ -3,6 +3,18 @@
 @booking = http://localhost:8002
 @review = http://localhost:8003
 
+GET {{hotel}}/api/hotels?city=Almaty&min_stars=4&guests=2&sort=price_asc
+
+###
+GET {{hotel}}/api/hotels/cities
+
+###
+GET {{booking}}/api/bookings/busy-rooms?check_in=2027-02-10&check_out=2027-02-13
+
+###
+GET {{review}}/api/reviews/summaries?hotel_ids=1,2,3
+
+###
 GET {{hotel}}/api/hotels?city=Astana
 
 ###

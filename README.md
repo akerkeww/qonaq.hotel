@@ -22,12 +22,27 @@ AI-сценарий — автоперевод отзывов иностранн
 Нужны Docker Desktop и VS Code (расширения подтянутся из `.vscode/extensions.json`).
 
 ```bash
-docker compose up --build            # PostgreSQL + MinIO + 3 сервиса
-./loadtest/smoke.sh                  # отель -> бронь -> отзыв (+ mock-переводы)
+docker compose up --build            # PostgreSQL + MinIO + 3 сервиса + сайт + демо-данные
+```
+**Сайт Qonaq: http://localhost:8080** (поиск, отели, бронь, «Мои брони», отзывы на ru/en/kk).
+Первый запуск занимает 1–2 минуты; сервис `seed` сам добавит демо-брони и отзывы (в локальном режиме переводы
+отзывов — заглушка `[mock xx]`, настоящий перевод даёт Yandex Translate в облаке).
+Остановить: `Ctrl+C`, затем `docker compose down -v` (с `-v` база очищается).
+
+```bash
+./loadtest/smoke.sh                  # отель -> бронь -> отзыв (проверка API из консоли)
 ```
 Swagger: http://localhost:8001/api/hotels/docs · :8002/api/bookings/docs · :8003/api/reviews/docs.
 Запросы также в `requests.http` (расширение REST Client). Тесты: `Terminal -> Run Task -> Тесты: все сервисы`
 или `cd services/hotel-service && pip install -r requirements-dev.txt && pytest`.
+
+### Сайт (каталог `frontend/`)
+Статический сайт без сборки (HTML + CSS + JS-модули) на nginx. В облаке `/` отдаёт Deployment `frontend`,
+а `/api/*` ALB Ingress направляет на микросервисы — сайт и API на одном домене, CORS не нужен.
+Подробности и как поменять бренд, цвета, язык — `frontend/README.md`.
+Новое в API для сайта: фильтры `GET /api/hotels` (город, звёзды, цена, гости, удобства, сортировка),
+`GET /api/hotels/cities`, `GET /api/bookings/busy-rooms` (занятые номера на даты), `GET /api/reviews/summaries`.
+Демо-данные в облаке: `HOTEL_URL=https://$DOMAIN BOOKING_URL=https://$DOMAIN REVIEW_URL=https://$DOMAIN python3 scripts/seed_demo.py`.
 
 ## 2. Развёртывание в Yandex Cloud
 

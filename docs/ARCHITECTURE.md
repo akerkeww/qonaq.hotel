@@ -9,6 +9,7 @@ flowchart TB
     end
     subgraph priv[private-subnet: ru-central1-a/b]
       subgraph k8s[Managed Kubernetes — узлы без публичных IP]
+        fe[frontend: сайт Qonaq]:::svc
         hs[hotel-service]:::svc
         bs[booking-service]:::svc
         rs[review-service]:::svc
