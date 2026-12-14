@@ -242,6 +242,19 @@ def summary(hotel_id: int, db: Session = Depends(get_db)):
     return {"hotel_id": hotel_id, "reviews": count, "avg_rating": round(float(avg), 2) if avg else None}
 
 
+@app.get("/api/reviews/summaries")
+def summaries(hotel_ids: str = Query(pattern=r"^\d+(,\d+){0,99}$", description="CSV id отелей"),
+              db: Session = Depends(get_db)):
+    """Рейтинги сразу для списка отелей (одна выборка вместо N запросов со страницы поиска)."""
+    ids = [int(x) for x in hotel_ids.split(",")]
+    rows = db.execute(
+        select(Review.hotel_id, func.count(Review.id), func.avg(Review.rating))
+        .where(Review.hotel_id.in_(ids)).group_by(Review.hotel_id)
+    ).all()
+    found = {h: {"reviews": c, "avg_rating": round(float(a), 2)} for h, c, a in rows}
+    return {str(i): found.get(i, {"reviews": 0, "avg_rating": None}) for i in ids}
+
+
 @app.get("/api/reviews/{review_id}", response_model=ReviewOut)
 def get_review(review_id: int, lang: Optional[str] = Query(None, max_length=10),
                db: Session = Depends(get_db)):

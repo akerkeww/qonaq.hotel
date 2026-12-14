@@ -63,3 +63,13 @@ def test_rules_and_summary():
         client.post("/api/reviews", json={**REVIEW, "rating": 3})
         s = client.get("/api/reviews/summary", params={"hotel_id": 5}).json()
         assert s["reviews"] >= 1 and s["avg_rating"] is not None
+
+
+def test_summaries_batch():
+    app.dependency_overrides[get_storage] = lambda: FakeStorage()
+    with TestClient(app) as client:
+        client.post("/api/reviews", json={**REVIEW, "rating": 4})
+        data = client.get("/api/reviews/summaries", params={"hotel_ids": "5,999"}).json()
+        assert data["5"]["reviews"] >= 1 and data["5"]["avg_rating"] is not None
+        assert data["999"] == {"reviews": 0, "avg_rating": None}
+        assert client.get("/api/reviews/summaries", params={"hotel_ids": "x"}).status_code == 422
